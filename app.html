@@ -62,8 +62,9 @@
       <div><span class="dot" id="dot"></span><span class="state" id="state">Checking…</span></div>
       <div class="hint" id="account"></div>
       <button class="btn ghost" id="refresh" type="button">Check again</button>
+      <button class="btn" id="connect" type="button">Connect TikTok</button>
     </div>
-    <p class="hint" style="margin:12px 0 0">Authorisation goes through TikTok Login Kit. If the account is not connected yet, run the authorise step once from the local runner, then check again.</p>
+    <p class="hint" style="margin:12px 0 0">Authorisation goes through TikTok Login Kit. The secret stays on this machine; only the code comes back through the callback page.</p>
   </section>
 
   <section class="card">
@@ -175,6 +176,23 @@ document.getElementById('form').addEventListener('submit', async (ev) => {
 });
 
 document.getElementById('refresh').addEventListener('click', checkConnection);
+
+document.getElementById('connect').addEventListener('click', async () => {
+  const btnC = document.getElementById('connect');
+  btnC.disabled = true;
+  btnC.textContent = 'Opening TikTok…';
+  try {
+    const r = await fetch(RUNNER + '/nkbn-tiktok-auth', { method: 'GET' });
+    const d = await r.json();
+    if (d.ok && d.auth_url) { window.location.assign(d.auth_url); return; }
+    show({ ok:false, error: d.error || 'could not build the authorisation URL', fix: d.fix });
+  } catch (e) {
+    show({ ok:false, error: 'runner not reachable: ' + e.message });
+  }
+  btnC.disabled = false;
+  btnC.textContent = 'Connect TikTok';
+});
+
 checkConnection();
 </script>
 </body>

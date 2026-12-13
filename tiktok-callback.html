@@ -6,46 +6,84 @@
 <title>Authorisation complete — NKBN Agency</title>
 <meta name="robots" content="noindex">
 <style>
-  :root { --ink:#111; --muted:#5a5a5a; --line:#e6e6e6; --accent:#c8102e; }
+  :root { --ink:#111; --muted:#5a5a5a; --line:#e6e6e6; --accent:#c8102e; --ok:#0f7b3f; }
   * { box-sizing:border-box; }
   body { margin:0; font:16px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:#fafafa; }
   .wrap { max-width:720px; margin:0 auto; padding:56px 24px; }
-  h1 { font-size:26px; margin:0 0 8px; }
+  h1 { font-size:26px; margin:0 0 8px; letter-spacing:-.01em; }
   p { color:#333; }
-  .ok { display:inline-block; background:#e8f5e9; color:#1b5e20; border-radius:999px; padding:4px 12px; font-size:13px; font-weight:600; }
+  .badge { display:inline-block; border-radius:999px; padding:4px 12px; font-size:13px; font-weight:600; background:#eee; color:var(--muted); }
+  .badge.ok { background:#e8f5e9; color:#1b5e20; }
+  .badge.bad { background:#fdecee; color:#8c0a1f; }
   .box { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px; margin:22px 0; }
-  textarea { width:100%; height:84px; font:13px/1.5 ui-monospace,Consolas,monospace; border:1px solid var(--line); border-radius:8px; padding:10px; resize:vertical; }
-  button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:600; cursor:pointer; margin-top:10px; }
+  pre { background:#0f1115; color:#e6e6e6; padding:14px 16px; border-radius:10px; font-size:12.5px; overflow:auto; margin:0; }
+  a.btn { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:600; margin-top:16px; }
   code { background:#f2f2f2; padding:2px 6px; border-radius:4px; }
+  .muted { color:var(--muted); font-size:13px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <span class="ok">Authorised</span>
-  <h1>TikTok returned the authorisation code</h1>
-  <p>Copy the full address below and hand it back to the NKBN Agency operator. The code expires in about ten minutes and can be used once.</p>
+  <span class="badge" id="badge">Working…</span>
+  <h1 id="title">Finishing authorisation</h1>
+  <p id="lede">TikTok returned an authorisation code. The runner on this machine is exchanging it for a token.</p>
 
   <div class="box">
-    <label for="u"><strong>Full redirect URL</strong></label>
-    <textarea id="u" readonly></textarea>
-    <button id="c">Copy URL</button>
-    <p style="font-size:13px;color:#5a5a5a;margin-bottom:0">Or copy just the code:<br><code id="code">—</code></p>
+    <pre id="out">contacting the runner at localhost:5678…</pre>
   </div>
 
-  <p style="font-size:14px;color:#5a5a5a">Nothing is stored by this page. It reads the parameters TikTok appended to the address and displays them.</p>
+  <a class="btn" id="back" href="./app.html">Back to the console</a>
+  <p class="muted" id="note">This page holds nothing. The code is used once and the token is stored by the runner, never in this browser.</p>
 </div>
+
 <script>
-  var u = window.location.href;
-  document.getElementById('u').value = u;
-  var p = new URLSearchParams(window.location.search);
-  document.getElementById('code').textContent = p.get('code') || p.get('auth_code') || '—';
-  document.getElementById('c').addEventListener('click', function () {
-    var t = document.getElementById('u');
-    t.select();
-    try { document.execCommand('copy'); } catch (e) {}
-    if (navigator.clipboard) navigator.clipboard.writeText(u).catch(function () {});
-    this.textContent = 'Copied';
+(function () {
+  var RUNNER = 'http://localhost:5678/webhook/nkbn-tiktok-callback';
+  var params = new URLSearchParams(window.location.search);
+  var code = params.get('code') || params.get('auth_code');
+  var state = params.get('state') || '';
+  var error = params.get('error') || params.get('error_description');
+  var out = document.getElementById('out');
+  var badge = document.getElementById('badge');
+  var title = document.getElementById('title');
+  var lede = document.getElementById('lede');
+
+  function fail(msg, detail) {
+    badge.className = 'badge bad';
+    badge.textContent = 'Not authorised';
+    title.textContent = 'Authorisation did not complete';
+    lede.textContent = msg;
+    out.textContent = detail || msg;
+  }
+  function done(msg, payload) {
+    badge.className = 'badge ok';
+    badge.textContent = 'Authorised';
+    title.textContent = 'Connected to TikTok';
+    lede.textContent = msg;
+    out.textContent = JSON.stringify(payload, null, 2);
+  }
+
+  if (error) { fail('TikTok reported: ' + error, error); return; }
+  if (!code) { fail('No authorisation code in this address. Start again from the console.', window.location.href); return; }
+
+  fetch(RUNNER, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code: code, state: state })
+  }).then(function (r) {
+    return r.text().then(function (t) { return { status: r.status, text: t }; });
+  }).then(function (res) {
+    var data;
+    try { data = JSON.parse(res.text); } catch (e) { data = { ok: false, error: 'unexpected response', raw: res.text.slice(0, 300) }; }
+    if (data && data.ok) {
+      done('Token stored by the runner' + (data.account ? ' for @' + data.account : '') + '. You can close this tab.', data);
+    } else {
+      fail((data && data.error) || 'The runner rejected the code.', data);
+    }
+  }).catch(function (e) {
+    fail('The runner is not reachable on this machine. Start it, then repeat the authorisation.', e.message);
   });
+})();
 </script>
 </body>
 </html>
