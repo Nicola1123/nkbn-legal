@@ -85,6 +85,13 @@
       </select>
       <div class="hint" style="margin-top:6px">TikTok only returns the levels this account is allowed to use; anything else falls back to <code>SELF_ONLY</code>.</div>
 
+      <label style="display:flex;gap:9px;align-items:flex-start;font-weight:600;margin-top:18px">
+        <input type="checkbox" id="draft" style="margin-top:4px">
+        <span>Upload as draft to the TikTok inbox
+          <span class="hint" style="display:block;font-weight:400;margin-top:2px">Needed while the app is unaudited or in Sandbox — direct post requires the <code>video.publish</code> scope, the inbox only needs <code>video.upload</code>.</span>
+        </span>
+      </label>
+
       <div class="row" style="margin-top:20px">
         <button class="btn" id="send" type="submit">Publish</button>
         <span class="hint" id="sending"></span>
@@ -143,19 +150,21 @@ function show(payload) {
   verdictEl.textContent = ok ? 'Success' : 'Failed';
   verdictEl.className = 'pill ' + (ok ? 'ok' : 'bad');
   summaryEl.textContent = ok
-    ? (payload.status || 'accepted') + (payload.publish_id ? ' · ' + payload.publish_id : '')
+    ? (payload.mode === 'draft' ? 'draft in inbox' : (payload.status || 'accepted')) + (payload.publish_id ? ' · ' + payload.publish_id : '')
     : (payload.error || 'see response');
 }
 
 document.getElementById('form').addEventListener('submit', async (ev) => {
   ev.preventDefault();
+  const asDraft = document.getElementById('draft').checked;
   const body = {
     video_url: document.getElementById('video').value.trim(),
     caption: captionEl.value.trim(),
-    privacy_level: document.getElementById('privacy').value,
+    mode: asDraft ? 'draft' : 'direct',
   };
+  if (!asDraft) body.privacy_level = document.getElementById('privacy').value;
   btn.disabled = true;
-  sendingEl.textContent = 'Uploading and waiting for TikTok…';
+  sendingEl.textContent = asDraft ? 'Uploading the draft to the TikTok inbox…' : 'Uploading and waiting for TikTok…';
   try {
     const r = await fetch(RUNNER + '/nkbn-tiktok-post', {
       method: 'POST',
