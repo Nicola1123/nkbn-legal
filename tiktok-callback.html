@@ -53,7 +53,7 @@
     badge.textContent = 'Not authorised';
     title.textContent = 'Authorisation did not complete';
     lede.textContent = msg;
-    out.textContent = detail || msg;
+    out.textContent = typeof detail === 'string' ? detail : JSON.stringify(detail, null, 2);
   }
   function done(msg, payload) {
     badge.className = 'badge ok';
