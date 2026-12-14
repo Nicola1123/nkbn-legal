@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NKBN Agency — TikTok Publishing Integration</title>
-<meta name="description" content="NKBN Agency's publishing integration for its own TikTok account.">
+<title>NKBN Agency Publisher</title>
+<meta name="description" content="NKBN Agency Publisher is a private tool used by NKBN Agency to publish its own scheduled videos to its own Instagram, TikTok and YouTube accounts.">
 <style>
   :root { --ink:#111; --muted:#5a5a5a; --line:#e6e6e6; --accent:#c8102e; }
   * { box-sizing:border-box; }
@@ -33,23 +33,33 @@
 </div></header>
 
 <main class="wrap">
-  <h1>NKBN Agency publishing integration</h1>
-  <p class="lede">A private publishing tool used by NKBN Agency to post its own scheduled short-form videos to its own TikTok account.</p>
+  <h1>NKBN Agency Publisher</h1>
+  <p class="lede">A private publishing tool used by NKBN Agency to post its own scheduled short-form videos to its own accounts on Instagram, TikTok and YouTube.</p>
 
   <div class="card">
     <strong>What it does</strong>
-    <p>NKBN Agency prepares videos in advance — captions, titles and a publish time. This integration signs in with TikTok's official <em>Login Kit</em>, requests the <code>video.publish</code> scope, and uploads each scheduled video through TikTok's <em>Content Posting API</em> when its time comes. Nothing else is posted, and only the account owner can start it.</p>
+    <p>NKBN Agency prepares videos in advance — captions, titles and a publish time. This tool signs in once with each platform's official authorisation screen and uploads each scheduled video through that platform's official API when its time comes. Nothing else is posted, and only the account owner can start it.</p>
   </div>
+
+  <h2>Which accounts it publishes to</h2>
+  <ul>
+    <li>Instagram — <a href="https://www.instagram.com/nkbn_agency">@nkbn_agency</a>, via the Instagram Content Publishing API</li>
+    <li>TikTok — <a href="https://www.tiktok.com/@nkbn.agency">@nkbn.agency</a>, via Login Kit and the Content Posting API</li>
+    <li>YouTube — the <a href="https://www.youtube.com/@NKBNAgency">NKBN Agency</a> channel, via the YouTube Data API (<code>videos.insert</code> only)</li>
+  </ul>
 
   <h2>How it works</h2>
   <ol>
-    <li>The account owner authorises the integration once, on TikTok's own consent screen.</li>
+    <li>The account owner authorises the tool once, on the platform's own consent screen.</li>
     <li>A video file and its caption are queued on the owner's own machine.</li>
-    <li>When the scheduled time arrives, the video is uploaded to TikTok and the result is recorded.</li>
+    <li>When the scheduled time arrives, the video is uploaded and the result is recorded.</li>
   </ol>
 
   <h2>Who it is for</h2>
-  <p>It is used only for the NKBN Agency TikTok account (<a href="https://www.tiktok.com/@nkbn.agency">@nkbn.agency</a>). It is not offered as a public service and has no other users.</p>
+  <p>It is used only by NKBN Agency, for the three accounts listed above. It is not offered as a public service and has no other users. There is no sign-up and no third-party access.</p>
+
+  <h2>YouTube API Services</h2>
+  <p>This tool uses YouTube API Services to upload the channel's own videos. By using it you agree to the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>. Google's handling of data is described in the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. Access can be revoked at any time on the <a href="https://myaccount.google.com/permissions">Google Security Settings</a> page. See the <a href="./privacy.html">Privacy Policy</a> for the Limited Use commitment.</p>
 
   <h2>Contact</h2>
   <p><a href="mailto:naif.ibd1@gmail.com">naif.ibd1@gmail.com</a></p>
